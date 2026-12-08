@@ -1,0 +1,14 @@
+{
+  "seadraw": {
+    "$room": {
+      ".read": true,
+      "fish": {
+        ".write": true,
+        ".indexOn": ["ts"],
+        "$id": {
+          ".validate": "newData.hasChildren(['img', 'ts'])"
+        }
+      }
+    }
+  }
+}
