@@ -10,4 +10,4 @@
 - 흰 배경 그림을 올리면 배경이 투명해지고, 50초 동안 바다를 헤엄친 뒤 사라져요.
 
 ## Firebase 규칙
-`database.rules.json`의 `seadraw` 부분을 Firebase 콘솔의 규칙에 추가해야 저장이 돼요.
+`database.rules.json`는 face-tree 전체 규칙(다른 앱 포함)이에요. Firebase 콘솔 규칙 탭에 통째로 붙여 넣고 게시하세요.
