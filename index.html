@@ -94,6 +94,31 @@ body { font-family: Jua, sans-serif; width: 100vw; height: 100vh; overflow: hidd
 
 #refreshBtn:hover { transform: translate(-2px, -2px); box-shadow: rgb(26, 26, 46) 5px 5px 0px; }
 #credit { position: fixed; left: 12px; bottom: 10px; z-index: 10; font-family: sans-serif; font-size: 11px; color: rgba(255, 255, 255, 0.9); background: rgba(10, 30, 50, 0.45); padding: 3px 9px; border-radius: 10px; pointer-events: none; }
+.btn-draw { background: linear-gradient(135deg, rgb(120, 220, 255), rgb(41, 182, 232)); border: 3px solid rgb(26, 26, 46); box-shadow: rgb(26, 26, 46) 3px 3px 0px; border-radius: 14px; font-family: Jua, sans-serif; font-size: 14px; color: rgb(26, 26, 46); padding: 8px 10px; cursor: pointer; flex-shrink: 0; line-height: 1.25; transition: 0.15s; }
+.btn-draw:hover { transform: translate(-2px, -2px); box-shadow: rgb(26, 26, 46) 5px 5px 0px; }
+.btn-draw:active { transform: translate(1px, 1px); box-shadow: rgb(26, 26, 46) 2px 2px 0px; }
+@media (max-width: 600px) {
+  #ui { padding-bottom: 32px; }
+  #panel { flex-wrap: wrap; justify-content: center; gap: 10px; padding: 10px 12px; }
+  .upload-zone { flex: 1 1 100%; order: -1; }
+  .btn-draw, .btn-launch { flex: 1 1 0%; }
+}
+#drawOverlay { position: fixed; inset: 0px; z-index: 40; background: rgba(6, 30, 50, 0.72); display: none; align-items: center; justify-content: center; padding: 10px; }
+#drawOverlay.show { display: flex; }
+#drawCard { background: rgb(255, 255, 255); border: 3px solid rgb(26, 26, 46); box-shadow: rgb(26, 26, 46) 4px 4px 0px; border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; max-height: 100%; }
+#drawTitle { font-size: 17px; color: rgb(26, 26, 46); }
+#drawHint { font-size: 13px; color: rgb(102, 102, 119); font-family: Gaegu, sans-serif; margin-top: -4px; text-align: center; }
+#drawPad { background: rgb(255, 255, 255); border: 3px solid rgb(26, 26, 46); border-radius: 12px; touch-action: none; cursor: crosshair; display: block; }
+.draw-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.sw { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgb(26, 26, 46); cursor: pointer; padding: 0px; }
+.sw.on { outline: 3px solid rgb(41, 182, 232); outline-offset: 2px; }
+.tool { background: rgb(240, 250, 255); border: 2px solid rgb(26, 26, 46); border-radius: 10px; font-family: Jua, sans-serif; font-size: 13px; color: rgb(26, 26, 46); padding: 5px 9px; cursor: pointer; }
+.tool.on { background: rgb(255, 214, 10); }
+.tool.size span { display: inline-block; border-radius: 50%; background: rgb(26, 26, 46); vertical-align: middle; }
+.draw-actions { display: flex; gap: 10px; width: 100%; }
+.draw-actions button { flex: 1 1 0%; border: 3px solid rgb(26, 26, 46); box-shadow: rgb(26, 26, 46) 3px 3px 0px; border-radius: 14px; font-family: Jua, sans-serif; font-size: 16px; padding: 9px; cursor: pointer; color: rgb(26, 26, 46); }
+#drawCancel { background: rgb(238, 238, 238); }
+#drawDone { background: linear-gradient(135deg, rgb(255, 214, 10), rgb(255, 149, 0)); }
 </style>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -194,7 +219,7 @@ body { font-family: Jua, sans-serif; width: 100vw; height: 100vh; overflow: hidd
 
 <div id="ui">
   <div id="panel">
-    <span style="font-size:26px;flex-shrink:0">📸</span>
+    <button class="btn-draw" id="drawBtn">✏️<br>직접<br>그리기</button>
     <div class="upload-zone" id="uploadZone">
       <input type="file" id="fileInput" accept="image/*">
       <div class="upload-title">물고기 사진 올리기</div>
@@ -217,6 +242,27 @@ body { font-family: Jua, sans-serif; width: 100vw; height: 100vh; overflow: hidd
   </div>
 </div>
 <div id="toast"></div>
+<div id="drawOverlay">
+  <div id="drawCard">
+    <div id="drawTitle">✏️ 내 물고기 그리기</div>
+    <div id="drawHint">물고기 머리가 <b>오른쪽</b>을 보게 그려요. 오른쪽으로 헤엄쳐요!</div>
+    <canvas id="drawPad"></canvas>
+    <div class="draw-row" id="drawColors"></div>
+    <div class="draw-row">
+      <button class="tool size" data-size="6"><span style="width:6px;height:6px"></span> 가늘게</button>
+      <button class="tool size on" data-size="14"><span style="width:11px;height:11px"></span> 보통</button>
+      <button class="tool size" data-size="28"><span style="width:16px;height:16px"></span> 굵게</button>
+      <button class="tool" id="eraserBtn">🧽 지우개</button>
+      <button class="tool" id="undoBtn">↩️ 되돌리기</button>
+      <button class="tool" id="clearBtn">🗑️ 전부 지우기</button>
+    </div>
+    <div class="draw-actions">
+      <button id="drawCancel">닫기</button>
+      <button id="drawDone">🐠 다 그렸어요</button>
+    </div>
+  </div>
+</div>
+
 <div id="credit">© FlowDX · ai@flowdx.kr</div>
 
 <script>
@@ -637,6 +683,80 @@ document.getElementById('refreshBtn').addEventListener('click',()=>{
   img.style.borderRadius='8px';
   img.alt='QR코드';
   qr.appendChild(img);
+})();
+
+// ── 직접 그리기 ────────────────────────────────────────
+(function(){
+  const overlay=document.getElementById('drawOverlay');
+  const pad=document.getElementById('drawPad');
+  const pc=pad.getContext('2d');
+  const SIZE=600;               // 그림 해상도 (정사각형)
+  pad.width=SIZE;pad.height=SIZE;
+  const COLORS=['#1a1a2e','#ff3b3b','#ff9500','#ffd60a','#34c759','#00c7be','#29b6e8','#3a5bff','#a15cff','#ff6eb4','#8b5a2b','#9a9a9a'];
+  let color=COLORS[1],size=14,erasing=false,drawing=false,last=null;
+  const history=[];
+  function blank(){pc.fillStyle='#fff';pc.fillRect(0,0,SIZE,SIZE);}
+  function fit(){
+    const card=window.innerWidth<520?24:60;
+    const s=Math.max(200,Math.min(window.innerWidth-card,window.innerHeight-260,560));
+    pad.style.width=s+'px';pad.style.height=s+'px';
+  }
+  blank();
+  // 색 고르기
+  const row=document.getElementById('drawColors');
+  COLORS.forEach(c=>{
+    const b=document.createElement('button');b.className='sw'+(c===color?' on':'');b.style.background=c;
+    b.addEventListener('click',()=>{color=c;erasing=false;document.getElementById('eraserBtn').classList.remove('on');
+      row.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));});
+    row.appendChild(b);
+  });
+  document.querySelectorAll('.tool.size').forEach(b=>b.addEventListener('click',()=>{
+    size=+b.dataset.size;document.querySelectorAll('.tool.size').forEach(x=>x.classList.toggle('on',x===b));
+  }));
+  document.getElementById('eraserBtn').addEventListener('click',function(){erasing=!erasing;this.classList.toggle('on',erasing);});
+  document.getElementById('undoBtn').addEventListener('click',()=>{if(history.length)pc.putImageData(history.pop(),0,0);});
+  document.getElementById('clearBtn').addEventListener('click',()=>{history.push(pc.getImageData(0,0,SIZE,SIZE));if(history.length>20)history.shift();blank();});
+  // 선 긋기
+  function pos(e){const r=pad.getBoundingClientRect();return{x:(e.clientX-r.left)*SIZE/r.width,y:(e.clientY-r.top)*SIZE/r.height};}
+  function line(a,b){
+    pc.strokeStyle=erasing?'#fff':color;pc.lineWidth=erasing?size*2:size;pc.lineCap='round';pc.lineJoin='round';
+    pc.beginPath();pc.moveTo(a.x,a.y);pc.lineTo(b.x,b.y);pc.stroke();
+  }
+  pad.addEventListener('pointerdown',e=>{
+    e.preventDefault();pad.setPointerCapture(e.pointerId);
+    history.push(pc.getImageData(0,0,SIZE,SIZE));if(history.length>20)history.shift();
+    drawing=true;last=pos(e);line(last,last);
+  });
+  pad.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);line(last,p);last=p;});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>pad.addEventListener(t,()=>{drawing=false;}));
+  // 열기·닫기
+  function open(){fit();overlay.classList.add('show');}
+  function close(){overlay.classList.remove('show');}
+  window.addEventListener('resize',()=>{if(overlay.classList.contains('show'))fit();});
+  document.getElementById('drawBtn').addEventListener('click',()=>{clearCountdown();open();});
+  document.getElementById('drawCancel').addEventListener('click',close);
+  // 다 그렸어요 → 사진 올리기와 같은 흐름 (흰 배경 지우기 → 10초 뒤 바다로)
+  document.getElementById('drawDone').addEventListener('click',()=>{
+    // 아무것도 안 그렸는지 확인
+    const d=pc.getImageData(0,0,SIZE,SIZE).data;let ink=false;
+    for(let i=0;i<d.length;i+=16){if(d[i]<240||d[i+1]<240||d[i+2]<240){ink=true;break;}}
+    if(!ink){showToast('✏️ 먼저 물고기를 그려 주세요!');return;}
+    // 그린 부분만 잘라내기 (빈 여백 때문에 물고기가 작아지지 않게)
+    let x0=SIZE,y0=SIZE,x1=0,y1=0;
+    for(let y=0;y<SIZE;y+=2)for(let x=0;x<SIZE;x+=2){const i=(y*SIZE+x)*4;
+      if(d[i]<240||d[i+1]<240||d[i+2]<240){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+    const M=14;x0=Math.max(0,x0-M);y0=Math.max(0,y0-M);x1=Math.min(SIZE,x1+M);y1=Math.min(SIZE,y1+M);
+    const cw=x1-x0,ch=y1-y0,sc=Math.min(1,400/Math.max(cw,ch));
+    srcCanvas=document.createElement('canvas');
+    srcCanvas.width=Math.round(cw*sc)+6;srcCanvas.height=Math.round(ch*sc)+6;
+    const sx=srcCanvas.getContext('2d');sx.fillStyle='#fff';sx.fillRect(0,0,srcCanvas.width,srcCanvas.height);
+    sx.drawImage(pad,x0,y0,cw,ch,3,3,Math.round(cw*sc),Math.round(ch*sc));
+    previewWrap.style.display='block';updatePreview();
+    document.querySelector('.upload-zone p').textContent='✅ 그림 준비 완료! 바로 풀어주거나 10초 기다려요';
+    close();startCountdown();
+    // 다음 그림을 위해 깨끗하게
+    history.length=0;blank();
+  });
 })();
 </script>
 
